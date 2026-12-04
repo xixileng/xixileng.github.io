@@ -1,0 +1,235 @@
+/* 【member.css】会员版的样式：锁、弹窗、右上角的药丸和按钮、暂停时的卡片、表单、会员主页、付款弹窗、许愿池 */
+
+/* 只在会员版里加载（member.js 在 install 时把这个样式表插进页面），普通页面不加载。 */
+/* 沿用 style.css 的颜色变量，另加一种淡香槟色（--member），只用在锁、会员标记和「推荐」上。 */
+/* 主要部分（按出现顺序）：锁的标记、弹窗、右上角的按钮和今日体验的药丸、试穿倒计时、暂停时的卡片、表单、会员主页、付款弹窗、许愿池。 */
+/* 一起工作的文件：member.js（生成这些元素，class 都以 m- 开头）、style.css。 */
+/* 平时要改的：弹窗的宽度和圆角、香槟色（--member）。 */
+/* 要小心：带锁的选项故意不变暗、不模糊（照样看得清，只多一个小锁），改样式时保持这一点； */
+/* 暂停时的柔化加在画布外面，不改动画布本身。 */
+
+/* The membership version's own look (live mode only: js/member.js loads this file; the source page
+   and the private preview page never do). The glass, ink and accent of style.css, and one more colour,
+   a muted champagne, only for the lock mark, the member badge and the 推荐 mark. */
+:root { --member: #b58a5c; }
+
+/* 锁的标记：文字颜色不变，小图不变暗，只多一个小锁 */
+/* ---------- lock marks: the label keeps its ink, the picture stays as it is; only a small lock */
+.m-lk { display: inline-block; width: 11px; height: 11px; margin-left: 4px; vertical-align: -1px; color: var(--member); }
+.m-lk svg { display: block; width: 100%; height: 100%; }
+.chips button.m-locked.on .m-lk { color: #e2c49f; }
+.pill.m-locked .m-lk { margin-left: 5px; }
+.m-badge { position: absolute; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 4px rgba(92, 70, 120, 0.22); color: var(--member); pointer-events: none; }
+.m-badge svg { display: block; }
+.card.m-locked { position: relative; }
+.card .m-badge { top: 5px; right: 5px; width: 20px; height: 20px; }
+.card .m-badge svg { width: 12px; height: 12px; }
+.chips .swatch.m-locked { position: relative; }
+.chips .swatch .m-badge { right: -5px; bottom: -5px; width: 15px; height: 15px; }
+.chips .swatch .m-badge svg { width: 9px; height: 9px; }
+body.m-member .m-lk, body.m-member .m-badge { display: none; }
+
+/* 弹窗：手机竖屏时从底部升起，其他情况是屏幕中间的卡片 */
+/* ---------- sheets: from the bottom on a phone held upright, a card in the middle elsewhere */
+.m-layer { position: fixed; inset: 0; z-index: 50; }
+.m-layer[hidden] { display: none; }
+.m-scrim { position: absolute; inset: 0; background: rgba(58, 48, 74, 0.3); opacity: 0; transition: opacity .22s ease; }
+.m-sheet { position: absolute; left: 50%; bottom: 0; width: min(520px, 100%); max-height: calc(100vh - 36px - var(--safe-t)); max-height: calc(100dvh - 36px - var(--safe-t));
+  overflow: auto; overscroll-behavior: contain; padding: 22px 20px calc(20px + var(--safe-b)); border-radius: 24px 24px 0 0;
+  background: var(--paper); border: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -10px 34px rgba(92, 70, 120, 0.18);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: var(--ink);
+  transform: translate(-50%, 24px); opacity: 0; transition: transform .26s cubic-bezier(.3, .8, .25, 1), opacity .2s ease; }
+.m-layer.show .m-scrim { opacity: 1; }
+.m-layer.show .m-sheet { transform: translate(-50%, 0); opacity: 1; }
+body.wide .m-sheet { top: 50%; bottom: auto; width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);
+  padding: 24px 24px 22px; border-radius: 22px; border-bottom: 1px solid var(--line); box-shadow: var(--shadow); transform: translate(-50%, -48%) scale(.985); }
+body.wide .m-layer.show .m-sheet { transform: translate(-50%, -50%); }
+.m-close { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-soft); }
+.m-close svg { width: 20px; height: 20px; }
+
+.m-seal { width: 46px; height: 46px; margin: 2px auto 0; border-radius: 50%; display: grid; place-items: center; color: var(--member);
+  background: color-mix(in srgb, var(--member) 13%, transparent); }
+.m-seal svg { width: 22px; height: 22px; }
+.m-title { margin: 12px 0 0; font-size: 17px; line-height: 1.4; font-weight: 600; letter-spacing: .02em; color: var(--ink-strong); text-align: center; text-wrap: balance; }
+.m-lead { margin: 8px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--ink-soft); text-align: center; text-wrap: balance; }
+.m-actions { display: grid; gap: 10px; margin-top: 20px; }
+.m-btn { min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14.5px; letter-spacing: .04em; background: var(--chip); border: 1px solid var(--hairline);
+  color: var(--ink); transition: transform .12s, background .2s, opacity .2s; }
+.m-btn:active { transform: scale(.97); }
+.m-btn.primary { background: linear-gradient(160deg, var(--accent), var(--accent-deep)); color: var(--on-ink); border-color: transparent; box-shadow: 0 6px 16px var(--focus); font-weight: 600; }
+.m-btn[disabled] { opacity: .55; cursor: default; }
+.m-btn.quiet { background: none; border-color: transparent; color: var(--accent-deep); min-height: 36px; }
+
+.m-sheet { bottom: var(--m-kb, 0px); }               /* (above a phone's on-screen keyboard) */
+body.wide .m-sheet { bottom: auto; }
+
+/* 右上角的许愿池和会员两个按钮（手机竖屏时排在第二行） */
+/* ---------- the two buttons beside photo / about / sound: on a phone held upright a second row under
+   them (the logo keeps its room); in wide windows the same row, to their left */
+.m-bar { position: fixed; z-index: 6; right: var(--gutter-r); top: calc(68px + var(--safe-t)); display: flex; align-items: center; gap: 10px; }
+body.wide .m-bar { top: calc(16px + var(--safe-t)); right: calc(var(--gutter-r) + 156px); }
+body.wide.short .m-bar { top: calc(10px + var(--safe-t)); }
+body.roomy .m-bar { top: 30px; right: calc(14px + var(--gutter-r) + 156px); }
+#memberBtn { position: relative; }
+/* 今日体验的药丸（最后一分钟变成暖色） */
+/* the day's free time: 今日体验 09:41, warmer in the last minute */
+.m-time { height: 34px; padding: 0 13px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); box-shadow: var(--shadow);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 12.5px; letter-spacing: .04em; white-space: nowrap; color: var(--ink);
+  font-variant-numeric: tabular-nums; transition: background .5s, color .5s, transform .12s; }
+.m-time:active { transform: scale(.95); }
+.m-time[hidden] { display: none; }
+#wishBtn[hidden] { display: none; }
+.m-time.warm { color: #b0553a; background: rgba(255, 234, 222, 0.9); border-color: rgba(255, 214, 196, 0.95); }
+
+/* 试穿时 Logo 下面的倒计时 */
+/* ---------- trying a locked item on: the countdown under the logo */
+.m-trial { position: fixed; z-index: 6; left: calc(4px + var(--gutter-l)); top: calc(76px + var(--safe-t)); display: inline-flex; align-items: center; height: 30px;
+  padding: 0 13px; border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--line); box-shadow: var(--shadow);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 12.5px; letter-spacing: .04em; color: var(--accent-deep); font-variant-numeric: tabular-nums; }
+.m-trial[hidden] { display: none; }
+body.wide .m-trial { left: calc(8px + var(--gutter-l)); }
+body.wide.short .m-trial { top: calc(44px + var(--safe-t)); }
+body.roomy .m-trial { left: calc(20px + var(--gutter-l)); top: 96px; }
+.m-note.center { margin-top: 12px; text-align: center; }
+
+/* 时间用完或连不上服务器时：舞台从外面柔化，上面盖一张卡片 */
+/* ---------- the stage paused: softened (from outside: the drawing itself is not touched), a card over it */
+body.m-live #view { transition: opacity .9s ease, filter .6s ease; }
+body.m-paused #view { filter: blur(7px) saturate(.88); }
+body.m-paused .m-bar { z-index: 45; }
+.m-veil { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px 16px; background: rgba(239, 233, 241, 0.3); }
+.m-veil[hidden] { display: none; }
+.m-card { width: min(380px, 100%); padding: 26px 22px 20px; border-radius: 22px; background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); text-align: center; animation: m-rise .45s ease both; }
+@keyframes m-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.m-lost { display: grid; justify-items: center; gap: 12px; width: auto; padding: 22px 26px; }
+.m-lost .m-title { margin: 0; font-size: 15px; font-weight: 500; }
+.m-spin { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--accent-soft); border-top-color: var(--accent); animation: spin .9s linear infinite; }
+.m-seal.soft { color: var(--accent-deep); background: var(--accent-soft); }
+.m-dot { display: none; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--member); box-shadow: 0 0 0 2px var(--on-ink); }
+body.m-member .m-dot { display: block; }
+
+/* 注册、登录、改密码的表单 */
+/* ---------- forms */
+.m-seg { display: flex; width: max-content; margin: 14px auto 0; padding: 2px; border-radius: 999px; background: var(--well); }
+.m-seg button { padding: 6px 24px; border-radius: 999px; font-size: 13.5px; color: var(--ink-soft); transition: background .2s, color .2s; }
+.m-seg button.on { background: var(--glass-strong); color: var(--ink-strong); font-weight: 600; box-shadow: 0 1px 4px rgba(92, 70, 120, 0.16); }
+.m-form { display: grid; gap: 10px; margin-top: 14px; }
+.m-field { display: grid; gap: 6px; }
+.m-label { font-size: 12px; letter-spacing: .08em; color: var(--ink-soft); }
+.m-input { position: relative; display: flex; align-items: center; }
+.m-input input { width: 100%; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--on-ink); color: var(--ink);
+  font: 16px/1.2 var(--font-ui); outline: none; transition: border-color .2s, box-shadow .2s; }
+.m-input input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.m-input:has(.m-eye) input { padding-right: 46px; }
+.m-input input::-ms-reveal, .m-input input::-ms-clear { display: none; }       /* (Edge's own eye: there is one already) */
+.m-eye { position: absolute; right: 3px; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--ink-soft); }
+.m-eye svg { width: 20px; height: 20px; }
+.m-eye[aria-pressed="true"] { color: var(--accent-deep); }
+.m-status { min-height: 18px; margin-top: -4px; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+.m-status[hidden] { display: none; }
+.m-status.ok { color: var(--accent-deep); }
+.m-status.bad { color: #b0485c; }
+.m-suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.m-chip { padding: 5px 12px; border-radius: 999px; font-size: 12.5px; background: var(--chip); border: 1px solid var(--hairline); color: var(--ink); }
+.m-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
+.m-note[hidden] { display: none; }
+.m-error { font-size: 13px; line-height: 1.5; color: #b0485c; text-align: center; }
+.m-error:empty { display: none; }
+
+/* 会员主页和价格列表 */
+/* ---------- the member page */
+.m-who { display: flex; align-items: center; gap: 12px; padding-right: 30px; }
+.m-avatar { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-deep); }
+.m-avatar svg { width: 26px; height: 26px; }
+.m-who-text { min-width: 0; }
+.m-name { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; color: var(--ink-strong); overflow-wrap: anywhere; }
+.m-badge-member { flex: 0 0 auto; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--member);
+  background: color-mix(in srgb, var(--member) 12%, transparent); border: 1px solid color-mix(in srgb, var(--member) 40%, transparent); }
+.m-state { margin-top: 3px; font-size: 13px; color: var(--ink-soft); }
+.m-sub { margin: 20px 0 0; font-size: 14px; font-weight: 600; letter-spacing: .06em; color: var(--ink-strong); }
+.m-lead.left { margin-top: 4px; text-align: left; text-wrap: pretty; }
+.m-plans { display: grid; gap: 8px; margin-top: 12px; }
+.m-plan { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name price" "span price"; align-items: center; column-gap: 12px; row-gap: 1px;
+  padding: 11px 16px; border-radius: 16px; background: var(--chip); border: 1px solid var(--hairline); text-align: left; transition: transform .12s, background .2s; }
+.m-plan:active { transform: scale(.985); }
+.m-plan[disabled] { opacity: .5; cursor: default; }
+.m-plan-name { grid-area: name; display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink-strong); }
+.m-plan-span { grid-area: span; font-size: 12.5px; color: var(--ink-soft); }
+.m-plan-price { grid-area: price; font-size: 18px; font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+.m-rec { padding: 0 7px; border-radius: 999px; font-size: 11px; line-height: 18px; letter-spacing: .08em; color: var(--member); border: 1px solid color-mix(in srgb, var(--member) 50%, transparent); }
+.m-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hairline); }
+.m-links button { padding: 6px 12px; border-radius: 999px; font-size: 13px; color: var(--accent-deep); }
+
+/* 付款的弹窗，和开通成功 */
+/* ---------- the payment sheet, and done */
+.m-tag { width: max-content; max-width: 100%; margin: 8px auto 0; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; color: var(--ink); background: var(--well); }
+.m-order { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 9px 16px; margin: 18px 0 0; padding: 14px 16px; border-radius: 16px; background: var(--well); font-size: 13.5px; }
+.m-order dt { color: var(--ink-soft); }
+.m-order dd { margin: 0; text-align: right; color: var(--ink-strong); }
+.m-order .m-amount { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.m-order .m-mono { font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--ink-soft); overflow-wrap: anywhere; }
+/* 站内买卡密：付款后摆出来的兑换码 */
+.m-codes { display: grid; gap: 10px; margin-top: 16px; }
+.m-code { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 14px; border-radius: 14px; background: var(--well); text-align: center; }
+.m-code code { flex: 1 1 100%; font: 13.5px/1.5 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; color: var(--ink-strong); overflow-wrap: anywhere; text-align: center; }
+/* 两种卖法都开着时，会员页顶上的两个 tab（在线支付 / 卡密支付） */
+.m-tabs { width: 100%; margin-top: 14px; }
+.m-tabs button { flex: 1; padding: 8px 12px; }
+/* 我的卡密：一单一块，卡密一行一张 */
+.m-shoppile { display: grid; gap: 10px; margin-top: 14px; }
+.m-shopitem { padding: 12px 12px 6px; border: 1px solid var(--hairline); border-radius: 14px; }
+.m-shopitem-h { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink-soft); }
+.m-shopitem-h b { color: var(--ink-strong); font-weight: 600; }
+.m-shopitem .m-codes { margin-top: 8px; gap: 8px; }
+.m-shopitem .m-code { padding: 10px 0 4px; border-radius: 0; background: none; border-top: 1px dashed var(--hairline); }
+.m-shopitem .m-note { margin: 8px 0; }
+.m-code-tag { padding: 2px 9px; border-radius: 999px; background: rgba(58, 51, 70, 0.06); color: var(--ink-soft); font-size: 11.5px; letter-spacing: .04em; }
+.m-code-tag.ok { background: color-mix(in srgb, var(--member) 16%, transparent); color: var(--member); }
+.m-seal.ok { color: var(--accent-deep); background: var(--accent-soft); }
+.m-until { margin: 10px 0 0; font-size: 15px; font-weight: 600; color: var(--ink-strong); text-align: center; font-variant-numeric: tabular-nums; }
+
+/* 许愿池 */
+/* ---------- the wishing pool */
+body.wide .m-sheet.m-wide { width: min(480px, calc(100vw - 32px)); }
+.m-seg.m-tabs3 { margin-top: 16px; }
+.m-seg.m-tabs3 button { padding: 6px 20px; }
+.m-btn.small { min-height: 36px; padding: 0 18px; font-size: 13.5px; }
+.m-compose { display: grid; gap: 8px; margin-top: 14px; padding: 12px; border-radius: 16px; background: var(--well); }
+.m-text { width: 100%; min-height: 76px; resize: vertical; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--on-ink);
+  font: 16px/1.55 var(--font-ui); color: var(--ink); outline: none; transition: border-color .2s, box-shadow .2s; }
+.m-text:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.m-compose-row { display: flex; align-items: center; gap: 10px; }
+.m-left { flex: 1 1 auto; font-size: 12px; color: var(--ink-soft); }
+.m-count { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.m-compose .m-error { text-align: left; }
+.m-compose.signed-out { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink-soft); }
+.m-wishes { display: grid; gap: 8px; margin-top: 12px; }
+.m-wish { padding: 12px 14px; border-radius: 16px; background: var(--chip); border: 1px solid var(--hairline); }
+.m-wish-text { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ink-strong); white-space: pre-wrap; overflow-wrap: anywhere; }
+.m-wish-meta { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
+.m-wish-who { flex: 1 1 auto; min-width: 0; }
+.m-state-tag { flex: 0 0 auto; padding: 1px 8px; border-radius: 999px; font-size: 11px; line-height: 18px; letter-spacing: .06em; background: var(--well); color: var(--ink-soft); }
+.m-state-tag.planned { background: var(--accent-soft); color: var(--accent-deep); }
+.m-state-tag.done { background: var(--accent); color: var(--on-ink); }
+.m-vote { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--hairline);
+  background: var(--paper); color: var(--ink-soft); font-size: 12.5px; font-variant-numeric: tabular-nums; transition: background .2s, color .2s, transform .12s; }
+.m-vote:active { transform: scale(.94); }
+.m-vote[disabled] { opacity: .5; }
+.m-vote-icon svg { display: block; width: 16px; height: 16px; }
+.m-vote.on { color: var(--accent-deep); background: var(--accent-soft); border-color: transparent; }
+.m-vote.on svg path { fill: currentColor; fill-opacity: .2; }
+.m-reply { display: grid; gap: 2px; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); font-size: 13px; line-height: 1.55; color: var(--ink); }
+.m-reply b { font-size: 11.5px; font-weight: 600; letter-spacing: .1em; color: var(--accent-deep); }
+.m-empty { margin: 18px 0; text-align: center; font-size: 13.5px; color: var(--ink-soft); }
+.m-flash { height: 0; margin: 0; overflow: hidden; text-align: center; font-size: 13px; color: var(--accent-deep); opacity: 0; transition: opacity .3s, height .3s, margin .3s; }
+.m-flash.on { height: 20px; margin-top: 10px; opacity: 1; }
+.m-more { display: block; margin: 8px auto 0; }
+.m-more[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-scrim, .m-sheet, body.m-live #view { transition: none; }
+  .m-card { animation: none; }
+  .m-spin { animation-duration: 2.4s; }
+}
