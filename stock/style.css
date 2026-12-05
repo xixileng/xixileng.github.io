@@ -289,6 +289,11 @@ body.mat-open #materials, body.scene-open #scenes { opacity: 1; visibility: visi
 .copybox .pill { justify-self: end; }
 .row { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 8px; }
 .label { font-size: 12px; letter-spacing: .06em; color: var(--ink-soft); }
+.spread-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 34px; align-items: center; gap: 10px; }
+.spread-row[hidden] { display: none; }
+.spread-row .label { white-space: nowrap; }
+.spread-row input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
+.spread-value { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-strong); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { padding: 6px 11px; border-radius: 999px; font-size: 12.5px; background: var(--chip);
   border: 1px solid var(--hairline); transition: background .2s, color .2s, border-color .2s; }
